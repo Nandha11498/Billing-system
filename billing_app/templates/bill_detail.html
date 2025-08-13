@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Bill Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+        h2, h3 {
+            margin-bottom: 5px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 70%;
+            margin-bottom: 20px;
+        }
+        table, th, td {
+            border: 1px solid #999;
+        }
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+        }
+        .summary {
+            margin-top: 20px;
+        }
+        .denoms {
+            display: inline-block;
+            vertical-align: top;
+            margin-right: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<h2 style="text-align:center;">Bill Details</h2>
+
+<p><strong>Customer Email ID:</strong> {{ purchase.customer_email }}</p>
+<p><strong>Purchase Date:</strong> {{ purchase.purchase_date|date:"d M Y, h:i A" }}</p>
+
+<h3>Bill section</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Product ID</th>
+            <th>Quantity</th>
+            <th>Unit Price (₹)</th>
+            <th>Purchase Price (₹)</th>
+            <th>Tax % </th>
+            <th>Tax Amount (₹)</th>
+            <th>Total Amount (₹)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in purchase.items.all %}
+        <tr>
+            <td>{{ item.product.product_id }} ({{ item.product.name }})</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.product.price_per_unit }}</td>
+            <td>{{ item.total_price }}</td>
+            <td>{{ item.product.tax_percentage }}</td>
+            <td>{{ item.tax_amount }}</td>
+            <td>{{ item.total_with_tax }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="summary" style="text-align: right;">
+    <p><strong>Total price without tax  :</strong> ₹{{ purchase.total_net }}</p>
+    <p><strong>Total tax payable :</strong> ₹{{ purchase.total_tax }}</p>
+    <p><strong>Net price of the purchased item :</strong> ₹{{ purchase.total_price }}</p>
+    <p><strong>Rounded down value of the purchased items net price :</strong> ₹{{purchase.total_net_price}}</p>
+    <p><strong>Balance payable to the customer :</strong> ₹{{ purchase.balance_payable_amount }}</p>
+</div>
+
+<h3>Denominations</h3>
+<div class="denoms">
+    <h4>Given by Customer</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Value (₹)</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for value, count in given_denominations.items %}
+            {% if count %}
+                <tr>
+                    <td>₹{{ value }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+    {% endif %}
+            {% empty %}
+            <tr><td colspan="2">No data</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="denoms">
+    <h4>Balance Returned</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Value (₹)</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for value, count in balance_denominations.items %}
+            <tr>
+                <td>₹{{ value }}</td>
+                <td>{{ count }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="2">No data</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<p>
+    <a href="{% url 'billing:purchase_list' %}">← Back to Purchase List</a>
+    
+</p>
+
+<p>
+    <a href="{% url 'billing:create_bill' %}">← Back to Billing Page</a>
+</p>
+
+</body>
+</html>

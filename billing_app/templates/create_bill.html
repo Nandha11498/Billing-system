@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <title>Billing Page</title>
+</head>
+<body>
+<h2 style="text-align:center;">Billing Page</h2>
+
+<form id="billForm" method="post">
+    {% csrf_token %}
+    Customer Email:
+    <input type="email" placeholder="Email ID" name="customer_email" required><br><br>
+
+    <div id="lines">
+        <div class="line">
+            Product:
+            <select name="product_id[]">
+                <option value="">--select--</option>
+                {% for p in products %}
+                <option value="{{ p.product_id }}">
+                    {{ p.product_id }} - {{ p.name }} (stock-{{p.available_stocks}})  - ₹{{ p.price_per_unit }}/qty
+                </option>
+                {% endfor %}
+            </select>
+            Quantity:
+            <input type="number" placeholder="Quantity" name="quantity[]" min="1">
+            <button type="button" onclick="removeLine(this)">Remove</button>
+        </div>
+    </div>
+    <div style="text-align: center;">
+        <button type="button" onclick="addLine()">Add New</button><br><br>
+    </div>
+    <h3>Denominations :</h3>
+    <label>₹500: <input type="number" placeholder="Count" name="deno_500" min="0"></label><br>
+    <label>₹200: <input type="number" placeholder="Count" name="deno_200" min="0"></label><br>
+    <label>₹100: <input type="number" placeholder="Count" name="deno_100" min="0"></label><br>
+    <label>₹ 50:  <input type="number" placeholder="Count" name="deno_50" min="0"></label><br>
+    <label>₹ 20:  <input type="number" placeholder="Count" name="deno_20" min="0"></label><br>
+    <label>₹ 10:  <input type="number" placeholder="Count" name="deno_10" min="0"></label><br>
+    <label>₹  5:   <input type="number" placeholder="Count" name="deno_5" min="0"></label><br>
+    <label>₹  1:   <input type="number" placeholder="Count" name="deno_1" min="0"></label><br><br>
+
+    Cash paid by the customer:
+    <input type="number" step="0.01" placeholder="Amount" name="paid_amount" required><br><br>
+    
+    <div style="text-align: center;">
+        <button type="button" onclick="clearForm()">Clear</button>
+        <button style="color: rgb(64, 212, 64);"  type="submit">Generate Bill</button>
+    </div>
+</form>
+
+<script>
+function addLine(){
+    const line = document.querySelector('.line').cloneNode(true);
+    document.getElementById('lines').appendChild(line);
+}
+function removeLine(btn){
+    const line = btn.closest('.line');
+    if(document.querySelectorAll('.line').length > 1) line.remove();
+}
+
+function clearForm(){
+    document.getElementById("billForm").reset();
+}
+
+</script>
+</body>
+</html>

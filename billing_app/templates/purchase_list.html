@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Previous Purchases</title>
+</head>
+<body>
+    <h1>Previous Purchases{% if customer_email %} for {{ customer_email }}{% endif %}</h1>
+
+    {% if purchases %}
+        <ul>
+        {% for purchase in purchases %}
+            <li>
+                <a href="{% url 'billing:bill_detail' purchase.id %}">
+                    {{ purchase.purchase_date|date:"d M Y, h:i A" }} - Purchase #{{ purchase.id }}
+                </a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No purchases found.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'billing:create_bill' %}">← Back to Billing Page</a>
+    </p>
+</body>
+</html>
