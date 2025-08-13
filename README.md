@@ -1,6 +1,3 @@
-# Billing-system
-
-				Billing System – Documentation
 
 Billing System – Documentation
 1. Running the Project
